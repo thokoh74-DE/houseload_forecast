@@ -6,6 +6,14 @@
 
 ## Deutsch
 
+### v2.1.4
+
+**🐛 Bugfix: Einheiten der verknüpften Sensoren werden berücksichtigt ([#6](https://github.com/thokoh74-DE/houseload_forecast/issues/6))**
+- **Problem:** Die Einheit der verknüpften Sensoren wurde ignoriert. Ein Kapazitätssensor mit 11059 Wh wurde als 11059 kWh gelesen, dadurch zeigte die Restlaufzeit dauerhaft 2880 min.
+- **Fix:** Werte werden anhand von `unit_of_measurement` umgerechnet: Akkukapazität in kWh, Hauslast aktuell in W (auch für den Stunden- und Tageszähler), Force-Export-Leistung in kW.
+- Sensoren ohne Einheit verhalten sich wie bisher (Kapazität kWh, Hauslast W, Force-Export kW). Bei unpassenden Einheiten bleibt der Wert ebenfalls unverändert, zusätzlich erscheint einmalig eine Warnung im Log.
+- **Hinweis:** Bereits aufgezeichnete Werte werden nicht korrigiert. War der Hauslast-Sensor bisher in kW eingebunden, sind die alten Verbrauchswerte um den Faktor 1000 zu klein und fließen noch bis zum Ende des eingestellten Historien-Zeitraums in die Prognose ein. Vergangene kWh-Werte im heutigen SOC-Verlauf werden um Mitternacht zurückgesetzt.
+
 ### v2.1.3
 
 **🔧 Live-Lastkorrektur für die Restlaufzeit-Berechnung**
@@ -235,6 +243,14 @@ series:
 ## English
 
 🌍 [Deutsch](#deutsch) | **English**
+
+### v2.1.4
+
+**🐛 Bugfix: units of the linked sensors are respected ([#6](https://github.com/thokoh74-DE/houseload_forecast/issues/6))**
+- **Problem:** The unit of the linked sensors was ignored. A capacity sensor reporting 11059 Wh was read as 11059 kWh, so the runtime permanently showed 2880 min.
+- **Fix:** Values are converted based on `unit_of_measurement`: battery capacity to kWh, current house load to W (also for the hourly and daily counters), force export power to kW.
+- Sensors without a unit behave as before (capacity kWh, house load W, force export kW). With an unsuitable unit the value is also left unchanged, and a warning is logged once.
+- **Note:** Values already recorded are not corrected. If the house load sensor was linked in kW, the old consumption values are too small by a factor of 1000 and still feed into the forecast until the configured history period has passed. Past kWh values in today's SOC curve are reset at midnight.
 
 ### v2.1.3
 

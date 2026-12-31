@@ -5,7 +5,7 @@
         "title": "Sensors & Settings",
         "description": "Select the sensors for battery, PV forecast and household load.",
         "data": {
-          "bat_capacity_sensor": "Effective Battery Capacity (sensor in kWh)",
+          "bat_capacity_sensor": "Effective Battery Capacity (sensor in Wh/kWh)",
           "bat_soc_sensor": "Battery State of Charge (sensor in %)",
           "bat_cutoff_sensor": "Discharge Cutoff / Reserve (sensor in %)",
           "pv_forecast_today_sensor": "PV Forecast Today (Solcast)",
@@ -14,10 +14,10 @@
           "force_export_power": "Force Export Power (number)",
           "history_weeks": "History Period (0 = unlimited)",
           "pv_forecast_day_after_tomorrow_sensor": "PV Forecast Day After Tomorrow (Solcast, attribute detailedHourly)",
-          "hauslast_aktuell_sensor": "House Load Current (Sensor in W)"
+          "hauslast_aktuell_sensor": "House Load Current (Sensor in W/kW)"
         },
         "data_description": {
-          "bat_capacity_sensor": "Total battery capacity in kWh",
+          "bat_capacity_sensor": "Total battery capacity; unit is converted automatically",
           "bat_soc_sensor": "Current state of charge in percent",
           "bat_cutoff_sensor": "Minimum charge level in percent (reserve)",
           "pv_forecast_today_sensor": "Must contain attribute detailedHourly with pv_estimate per hour",
@@ -120,7 +120,7 @@
         "title": "Sensors & Settings",
         "description": "Adjust sensors and history period.",
         "data": {
-          "bat_capacity_sensor": "Effective Battery Capacity (sensor in kWh)",
+          "bat_capacity_sensor": "Effective Battery Capacity (sensor in Wh/kWh)",
           "bat_soc_sensor": "Battery State of Charge (sensor in %)",
           "bat_cutoff_sensor": "Discharge Cutoff / Reserve (sensor in %)",
           "pv_forecast_today_sensor": "PV Forecast Today (Solcast)",
@@ -129,10 +129,10 @@
           "force_export_power": "Force Export Power (number)",
           "history_weeks": "History Period (0 = unlimited)",
           "pv_forecast_day_after_tomorrow_sensor": "PV Forecast Day After Tomorrow (Solcast, attribute detailedHourly)",
-          "hauslast_aktuell_sensor": "House Load Current (Sensor in W)"
+          "hauslast_aktuell_sensor": "House Load Current (Sensor in W/kW)"
         },
         "data_description": {
-          "bat_capacity_sensor": "Total battery capacity in kWh",
+          "bat_capacity_sensor": "Total battery capacity; unit is converted automatically",
           "bat_soc_sensor": "Current state of charge in percent",
           "bat_cutoff_sensor": "Minimum charge level in percent (reserve)",
           "pv_forecast_today_sensor": "Must contain attribute detailedHourly with pv_estimate per hour",
