@@ -12,12 +12,13 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EntityCategory
+from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, EntityCategory, UnitOfEnergy, UnitOfPower
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_conversion import BaseUnitConverter, EnergyConverter, PowerConverter
 
 from .const import (
     CONF_BAT_CAPACITY_SENSOR,
@@ -54,6 +55,47 @@ MAX_RUNTIME_MIN = 2880
 # Persistente Cache-Dateien unter /config/.storage/
 _CACHE_SOC   = "/config/.storage/houseload_forecast_soc_cache.json"
 _CACHE_HL    = "/config/.storage/houseload_forecast_hl_cache.json"
+
+# ── Einheiten-Umrechnung ──────────────────────────────────────────────────────
+# Bereits gemeldete (entity_id, Einheit)-Paare – verhindert Log-Spam, da die
+# Sensoren teils sekündlich gelesen werden.
+_WARNED_UNITS: set[tuple[str, str]] = set()
+
+
+def _read_converted(
+    hass: HomeAssistant,
+    entity_id: str | None,
+    converter: type[BaseUnitConverter],
+    target_unit: str,
+) -> float | None:
+    """Sensorwert lesen und anhand seiner Einheit in target_unit umrechnen.
+
+    Ohne Einheit gilt der Wert als bereits in target_unit angegeben. Bei einer
+    unpassenden Einheit ebenso, zusätzlich wird einmalig eine Warnung geloggt.
+    Rückgabe None, wenn kein gültiger Zahlenwert vorliegt.
+    """
+    state = hass.states.get(entity_id) if entity_id else None
+    if state is None or state.state in ("unknown", "unavailable", ""):
+        return None
+    try:
+        value = float(state.state)
+    except (ValueError, TypeError):
+        return None
+
+    unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+    if not unit or unit == target_unit:
+        return value
+    if unit in converter.VALID_UNITS:
+        return converter.convert(value, unit, target_unit)
+
+    if (entity_id, unit) not in _WARNED_UNITS:
+        _WARNED_UNITS.add((entity_id, unit))
+        _LOGGER.warning(
+            "Sensor %s hat die nicht unterstützte Einheit '%s' – Wert wird als %s interpretiert",
+            entity_id, unit, target_unit,
+        )
+    return value
+
 
 # ── Übersetzungs-Hilfsfunktion ────────────────────────────────────────────────
 _SENSOR_NAMES_DE = {
@@ -550,7 +592,9 @@ class HauslastCoordinator:
             self.profile_source_we = f"Fallback (DB-Fehler: {exc})"
 
         # ── Batterie-Werte ─────────────────────────────────────────────
-        self.bat_capacity_raw = self._get_float(self.cfg.get(CONF_BAT_CAPACITY_SENSOR))
+        self.bat_capacity_raw = _read_converted(
+            self.hass, self.cfg.get(CONF_BAT_CAPACITY_SENSOR), EnergyConverter, UnitOfEnergy.KILO_WATT_HOUR
+        ) or 0.0
         self.soc_pct_raw      = self._get_float(self.cfg.get(CONF_BAT_SOC_SENSOR))
         self.cutoff_pct_raw   = self._get_float(self.cfg.get(CONF_BAT_CUTOFF_SENSOR))
 
@@ -575,14 +619,21 @@ class HauslastCoordinator:
         # Wird als Korrektur der aktuellen Stunde in der Restlaufzeit-Simulation
         # genutzt – zusätzlich zur reinen Historie, die Verbrauchsspitzen nicht kennt.
         aktuell_entity = self.cfg.get(CONF_HAUSLAST_AKTUELL)
-        self.hauslast_aktuell_kw = self._get_float(aktuell_entity, 0.0) / 1000.0
+        self.hauslast_aktuell_kw = (
+            _read_converted(self.hass, aktuell_entity, PowerConverter, UnitOfPower.WATT) or 0.0
+        ) / 1000.0
 
         # ── Force Export ───────────────────────────────────────────────
         self.force_on = False
         fe_state = self._get_state(self.cfg.get(CONF_FORCE_EXPORT_BOOLEAN))
         if fe_state == "on":
             self.force_on = True
-        self.force_kwh = self._get_float(self.cfg.get(CONF_FORCE_EXPORT_POWER)) if self.force_on else 0.0
+        self.force_kwh = 0.0
+        if self.force_on:
+            # Leistung in kW entspricht der Energie (kWh) pro Stunden-Slot
+            self.force_kwh = _read_converted(
+                self.hass, self.cfg.get(CONF_FORCE_EXPORT_POWER), PowerConverter, UnitOfPower.KILO_WATT
+            ) or 0.0
 
         # ── Hauslast-Forecast aufbauen ─────────────────────────────────
         # FIX: Prognose von 00:00 Uhr heutigen Tages bis 23:00 Uhr morgen
@@ -1496,15 +1547,9 @@ class HauslastStundlichSensor(SensorEntity, RestoreEntity):
         hour_closed = self._maybe_close_hour(now)
 
         # Neuen Leistungswert merken
-        state = hass.states.get(power_entity_id)
-        if state and state.state not in ("unknown", "unavailable", ""):
-            try:
-                power_w = float(state.state)
-                self._last_power_w = max(power_w, 0.0)  # negative Werte ignorieren
-            except (ValueError, TypeError):
-                self._last_power_w = None
-        else:
-            self._last_power_w = None
+        power_w = _read_converted(hass, power_entity_id, PowerConverter, UnitOfPower.WATT)
+        # Negative Werte ignorieren
+        self._last_power_w = max(power_w, 0.0) if power_w is not None else None
 
         self._last_update = now
 
@@ -1666,14 +1711,9 @@ class HauslastTaeglichSensor(SensorEntity, RestoreEntity):
 
         day_closed = self._maybe_close_day(now)
 
-        state = hass.states.get(power_entity_id)
-        if state and state.state not in ("unknown", "unavailable", ""):
-            try:
-                self._last_power_w = max(float(state.state), 0.0)
-            except (ValueError, TypeError):
-                self._last_power_w = None
-        else:
-            self._last_power_w = None
+        power_w = _read_converted(hass, power_entity_id, PowerConverter, UnitOfPower.WATT)
+        # Negative Werte ignorieren
+        self._last_power_w = max(power_w, 0.0) if power_w is not None else None
 
         self._last_update = now
 

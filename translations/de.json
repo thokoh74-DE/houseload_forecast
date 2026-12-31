@@ -5,7 +5,7 @@
         "title": "Sensoren & Einstellungen / Sensors & Settings",
         "description": "Wähle die Sensoren für Batterie, PV-Prognose und Hauslast aus.",
         "data": {
-          "bat_capacity_sensor": "Effektive Akkukapazität / Effective Battery Capacity (Sensor in kWh)",
+          "bat_capacity_sensor": "Effektive Akkukapazität / Effective Battery Capacity (Sensor in Wh/kWh)",
           "bat_soc_sensor": "Akku-Ladestand / Battery State of Charge (Sensor in %)",
           "bat_cutoff_sensor": "Entladeschluss / Discharge Cutoff (Sensor in %)",
           "pv_forecast_today_sensor": "PV-Prognose Heute / PV Forecast Today (Solcast)",
@@ -14,10 +14,10 @@
           "force_export_power": "Force-Export Leistung / Force Export Power (number)",
           "history_weeks": "Datenzeitraum / History Period (0 = unbegrenzt / unlimited)",
           "pv_forecast_day_after_tomorrow_sensor": "PV-Prognose Übermorgen / PV Forecast Day after Tomorrow (Solcast)",
-          "hauslast_aktuell_sensor": "Hauslast aktuell / House Load Current (Sensor in W)"
+          "hauslast_aktuell_sensor": "Hauslast aktuell / House Load Current (Sensor in W/kW)"
         },
         "data_description": {
-          "bat_capacity_sensor": "Gesamtkapazität des Akkus in kWh / Total battery capacity in kWh",
+          "bat_capacity_sensor": "Gesamtkapazität des Akkus; Einheit wird automatisch umgerechnet / Total battery capacity; unit is converted automatically",
           "bat_soc_sensor": "Aktueller Ladestand in Prozent / Current state of charge in percent",
           "bat_cutoff_sensor": "Mindest-Ladestand in Prozent / Minimum charge level in percent",
           "pv_forecast_today_sensor": "Muss Attribut detailedHourly mit pv_estimate enthalten / Must contain detailedHourly attribute with pv_estimate",
@@ -120,7 +120,7 @@
         "title": "Sensoren & Einstellungen / Sensors & Settings",
         "description": "Sensoren und Datenzeitraum anpassen.\nAdjust sensors and history period.",
         "data": {
-          "bat_capacity_sensor": "Effektive Akkukapazität / Effective Battery Capacity (Sensor in kWh)",
+          "bat_capacity_sensor": "Effektive Akkukapazität / Effective Battery Capacity (Sensor in Wh/kWh)",
           "bat_soc_sensor": "Akku-Ladestand / Battery State of Charge (Sensor in %)",
           "bat_cutoff_sensor": "Entladeschluss / Discharge Cutoff (Sensor in %)",
           "pv_forecast_today_sensor": "PV-Prognose Heute / PV Forecast Today (Solcast)",
@@ -129,10 +129,10 @@
           "force_export_power": "Force-Export Leistung / Force Export Power (number)",
           "history_weeks": "Datenzeitraum / History Period (0 = unbegrenzt / unlimited)",
           "pv_forecast_day_after_tomorrow_sensor": "PV-Prognose Übermorgen / PV Forecast Day after Tomorrow (Solcast)",
-          "hauslast_aktuell_sensor": "Hauslast aktuell / House Load Current (Sensor in W)"
+          "hauslast_aktuell_sensor": "Hauslast aktuell / House Load Current (Sensor in W/kW)"
         },
         "data_description": {
-          "bat_capacity_sensor": "Gesamtkapazität des Akkus in kWh / Total battery capacity in kWh",
+          "bat_capacity_sensor": "Gesamtkapazität des Akkus; Einheit wird automatisch umgerechnet / Total battery capacity; unit is converted automatically",
           "bat_soc_sensor": "Aktueller Ladestand in Prozent / Current state of charge in percent",
           "bat_cutoff_sensor": "Mindest-Ladestand in Prozent / Minimum charge level in percent",
           "pv_forecast_today_sensor": "Muss Attribut detailedHourly mit pv_estimate enthalten / Must contain detailedHourly attribute with pv_estimate",

@@ -57,7 +57,7 @@ Eine Home Assistant Custom Integration zur **stündlichen Hauslast-Prognose** un
 | Anforderung | Details |
 |---|---|
 | Home Assistant | ≥ 2024.1 (empfohlen: ≥ 2026.3 für Icon-Unterstützung) |
-| Batteriespeicher-Integration | AlphaESS oder vergleichbar – muss Kapazität (kWh) und SoC (%) als Sensoren liefern |
+| Batteriespeicher-Integration | AlphaESS oder vergleichbar – muss Kapazität (z. B. Wh oder kWh) und SoC (%) als Sensoren liefern |
 | PV-Prognose | [Solcast Solar Forecast](https://github.com/BJReplay/ha-solcast-solar) mit `detailedHourly`-Attribut |
 | Hauslast-Sensor | Sensor mit `state_class: total_increasing` (kWh, stündlich) oder `measurement` (W) – muss in der HA-Statistik erfasst sein |
 | SQLite-Datenbank | Standard-HA-Datenbank unter `/config/home-assistant_v2.db` |
@@ -91,15 +91,15 @@ Eine Home Assistant Custom Integration zur **stündlichen Hauslast-Prognose** un
 
 | Feld | Beschreibung |
 |---|---|
-| Effektive Akkukapazität | Sensor, der die nutzbare Akkukapazität in kWh liefert |
+| Effektive Akkukapazität | Sensor, der die nutzbare Akkukapazität liefert (Wh, kWh oder MWh – wird automatisch umgerechnet; ohne Einheit gilt kWh) |
 | Akku-Ladestand (SoC) | Sensor für den aktuellen Ladezustand in % |
 | Entladeschluss / Reserve | Sensor für den minimalen SoC in % (z.B. `10` für 10 % Reserve) |
 | PV-Prognose Heute | Solcast-Sensor mit `detailedHourly`-Attribut für heute |
 | PV-Prognose Morgen | Solcast-Sensor mit `detailedHourly`-Attribut für morgen |
 | PV-Prognose Übermorgen | Optional: Solcast-Sensor für übermorgen – wird für eine echte 48h-Prognose ab jetzt benötigt |
 | Force Export Active | Optional: `input_boolean` für Force-Export-Modus |
-| Force-Export Leistung | Optional: `number`-Entität mit der Export-Leistung in kW |
-| Hauslast aktuell | Leistungssensor in W (z. B. `sensor.alphaess_inverter_current_house_load`) – die Integration erzeugt daraus automatisch `sensor.hlf_hauslast_stundlich` und `sensor.hlf_hauslast_taglich` |
+| Force-Export Leistung | Optional: `number`-Entität mit der Export-Leistung (W oder kW – wird automatisch umgerechnet; ohne Einheit gilt kW) |
+| Hauslast aktuell | Leistungssensor in W oder kW (z. B. `sensor.alphaess_inverter_current_house_load`; wird automatisch umgerechnet, ohne Einheit gilt W) – die Integration erzeugt daraus automatisch `sensor.hlf_hauslast_stundlich` und `sensor.hlf_hauslast_taglich` |
 | Datenzeitraum | Anzahl Wochen für die historische Berechnung (0 = alles) |
 | Restlaufzeit-Puffer | Frühwarn-Puffer in % über dem Cutoff-SOC für die Restlaufzeit-Berechnung (Standard: 2 %) |
 
@@ -618,6 +618,9 @@ Dieses Verhalten tritt immer auf wenn Translation-Dateien einer Custom Integrati
 ## Changelog
 
 Den vollständigen Changelog mit allen Versionen findest du in der [CHANGELOG.md](CHANGELOG.md).
+
+### v2.1.4
+- **Einheiten der Sensoren werden berücksichtigt** ([#6](https://github.com/thokoh74-DE/houseload_forecast/issues/6)): Akkukapazität, Hauslast und Force-Export-Leistung werden automatisch umgerechnet (z. B. 11059 Wh → 11,059 kWh)
 
 ### v2.1.3
 - **Live-Lastkorrektur** für `sensor.hlf_battery_runtime`: aktueller Momentanverbrauch (`hauslast_aktuell_sensor`) fließt jetzt für die laufende Stunde direkt in die PV-bewusste Restlaufzeit-Simulation ein — Verbrauchsspitzen werden sofort erkannt, ohne die PV-Wiederaufladung am nächsten Morgen zu verlieren

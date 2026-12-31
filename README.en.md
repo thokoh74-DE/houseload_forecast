@@ -57,7 +57,7 @@ A Home Assistant custom integration for **hourly house load forecasting** and **
 | Requirement | Details |
 |---|---|
 | Home Assistant | ≥ 2024.1 (recommended: ≥ 2026.3 for icon support) |
-| Battery Integration | AlphaESS or similar — must provide capacity (kWh) and SoC (%) as sensors |
+| Battery Integration | AlphaESS or similar — must provide capacity (e.g. Wh or kWh) and SoC (%) as sensors |
 | PV Forecast | [Solcast Solar Forecast](https://github.com/BJReplay/ha-solcast-solar) with `detailedHourly` attribute |
 | House Load Sensor | Sensor with `state_class: total_increasing` (kWh, hourly) or `measurement` (W) — must be recorded in HA statistics |
 | SQLite Database | Standard HA database at `/config/home-assistant_v2.db` |
@@ -91,15 +91,15 @@ A Home Assistant custom integration for **hourly house load forecasting** and **
 
 | Field | Description |
 |---|---|
-| Effective battery capacity | Sensor providing usable battery capacity in kWh |
+| Effective battery capacity | Sensor providing usable battery capacity (Wh, kWh or MWh – converted automatically; kWh is assumed if there is no unit) |
 | Battery state of charge (SoC) | Sensor for current charge level in % |
 | Discharge cutoff / reserve | Sensor for minimum SoC in % (e.g. `10` for 10% reserve) |
 | PV forecast today | Solcast sensor with `detailedHourly` attribute for today |
 | PV forecast tomorrow | Solcast sensor with `detailedHourly` attribute for tomorrow |
 | PV forecast day after tomorrow | Optional: Solcast sensor for the day after tomorrow — required for a true 48h forecast from now |
 | Force export active | Optional: `input_boolean` for force export mode |
-| Force export power | Optional: `number` entity with export power in kW |
-| House load current | Power sensor in W (e.g. `sensor.alphaess_inverter_current_house_load`) – the integration automatically creates `sensor.hlf_hauslast_stundlich` and `sensor.hlf_hauslast_taglich` from this |
+| Force export power | Optional: `number` entity with export power (W or kW – converted automatically; kW is assumed if there is no unit) |
+| House load current | Power sensor in W or kW (e.g. `sensor.alphaess_inverter_current_house_load`; converted automatically, W is assumed if there is no unit) – the integration automatically creates `sensor.hlf_hauslast_stundlich` and `sensor.hlf_hauslast_taglich` from this |
 | History period | Number of weeks for historical calculation (0 = all data) |
 | Runtime buffer | Early warning buffer in % above cutoff SOC for runtime calculation (default: 2 %) |
 
@@ -618,6 +618,9 @@ This behaviour occurs whenever the translation files of a custom integration hav
 ## Changelog
 
 The full changelog with all versions can be found in [CHANGELOG.md](CHANGELOG.md).
+
+### v2.1.4
+- **Sensor units are now respected** ([#6](https://github.com/thokoh74-DE/houseload_forecast/issues/6)): battery capacity, house load and force export power are converted automatically (e.g. 11059 Wh → 11.059 kWh)
 
 ### v2.1.3
 - **Live-load correction** for `sensor.hlf_battery_runtime`: current instantaneous consumption (`hauslast_aktuell_sensor`) now feeds directly into the PV-aware runtime simulation for the current hour — consumption spikes are detected immediately without losing next-morning PV recharging
